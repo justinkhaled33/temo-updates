@@ -3,132 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0E6B63">
+<meta name="theme-color" content="#1E3A5F">
 <title>متابعة TEMO</title>
 <style>
-:root{--teal:#0E6B63;--teal2:#0b5650;--sand:#EEF1F0;--card:#fff;--ink:#1d2a28;--mut:#6b7b78;--line:#D9DFDD;--busy:#8f2a2a;--warn:#b5651d}
+/* 2.9.1 (Khaled): the watch page looks like the system (same theme colours, cards, tables) and the owner can act from it */
+:root{--bg:#F1F3F7;--surface:#fff;--surface2:#E5EAF1;--ink:#141C28;--muted:#5F6B7C;--border:#D6DDE7;--accent:#1E3A5F;--accentSoft:#DCE5F1;--gold:#9A7618;--danger:#B0463C;--dangerSoft:#F6E4E1;--tbg:#1E3A5F;--tbd:#36557D;--busy:#9C2F3B;--busyB:#BE4E5A}
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--sand);color:var(--ink);-webkit-tap-highlight-color:transparent}
-header{position:sticky;top:0;z-index:5;background:var(--teal);color:#fff;padding:10px 14px 8px}
-.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
-h1{font-size:19px;margin:0}
-.ro{font-size:12px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:20px;white-space:nowrap}
-.sub{font-size:12px;opacity:.9;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7CFC9A;margin-left:4px}
-.dot.off{background:#ff8b8b}
-nav{display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:58px;z-index:4;overflow-x:auto}
-nav button{flex:1;min-width:76px;border:1px solid var(--line);background:#fff;color:var(--teal);padding:9px 6px;border-radius:10px;font:inherit;font-size:14px}
-nav button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-main{max-width:980px;margin:0 auto;padding:12px}
-.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+.top{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 14px 9px;text-align:center;position:sticky;top:0;z-index:5}
+.top h1{margin:0;font-size:22px;color:var(--accent);font-weight:800}.brand{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:800}
+.live{display:inline-flex;align-items:center;gap:6px;margin-top:5px;font-size:13px;color:#1F7A4D;background:#E3F3EA;border-radius:20px;padding:3px 10px;font-weight:700}
+.live i{width:8px;height:8px;border-radius:50%;background:#1F9D5B;display:inline-block}.live.off{color:#8A3A2E;background:#F8E6E2}.live.off i{background:#C7533F}
+main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
+.shift{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin-bottom:10px;flex-wrap:wrap}
+.shift b{font-size:15px}.dot{color:#1F9D5B}.shift.off .dot{color:var(--muted)}
+.stale{background:#FFF6E0;border:1px solid #F0D58C;color:#7A5B00;border-radius:12px;padding:9px 11px;font-size:13px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
-.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:20px;font-weight:bold;margin-top:3px}
-.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
-.chip{border:1px solid var(--teal);color:var(--teal);background:#fff;border-radius:20px;padding:6px 12px;font:inherit;font-size:13px}
-.chip.on{background:var(--teal);color:#fff}
+.k{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px}.k span{display:block;font-size:13px;color:var(--muted)}.k b{font-size:22px;font-weight:800}
+.k.main{grid-column:1/-1;background:var(--accent);color:#fff;border:0}.k.main span{color:rgba(255,255,255,.75)}.k.main b{font-size:28px}
+.k.net{grid-column:1/-1;border:2px solid var(--accent)}.k.net b{color:var(--accent)}
+.tabs{display:flex;gap:6px;margin:14px 0 8px;overflow-x:auto;padding-bottom:2px}.tabs button{border:0;background:var(--surface2);color:var(--muted);border-radius:20px;padding:8px 14px;font-weight:700;white-space:nowrap}
+.tabs button.on{background:var(--accent);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
-.t{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:center;min-height:74px;cursor:pointer}
-.t.busy{background:var(--busy);color:#fff;border-color:var(--busy)}
-.t .n{font-weight:bold;font-size:14px}.t .a{font-size:15px;margin-top:4px}.t .m{font-size:11px;opacity:.85;margin-top:2px}
-.list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid #E8ECEB;cursor:pointer}
-.row:last-child{border-bottom:0}
-.row .x{font-size:12px;color:var(--mut);margin-top:2px}
-.amt{font-weight:bold;white-space:nowrap}
-.tag{font-size:11px;padding:2px 7px;border-radius:10px;background:#eef6f5;color:var(--teal);margin-right:4px}
-.tag.v{background:#fbeaea;color:var(--busy)}
-.empty{padding:24px;text-align:center;color:var(--mut)}
-input[type=search],input[type=password]{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fff}
-.btn{width:100%;padding:13px;border:0;border-radius:10px;background:var(--teal);color:#fff;font:inherit;font-size:16px;margin-top:10px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;max-width:420px;margin:30px auto}
-.err{color:var(--busy);font-weight:bold;min-height:20px;margin-top:8px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
-.modal.on{display:flex}
-.sheet{background:#fff;width:100%;max-width:560px;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px}
-@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:16px}}
-.sheet h3{margin:0 0 4px;color:var(--teal)}
-.ln{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed #E1E6E4}
-.ln .d{font-size:12px;color:var(--mut)}
-.pend{font-size:11px;color:var(--warn)}
-.tot{display:flex;justify-content:space-between;font-weight:bold;font-size:17px;padding-top:10px}
-.close{float:left;border:0;background:#EEF1F0;border-radius:8px;padding:6px 12px;font:inherit}
-.meth{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.meth span{font-size:12px;background:#E8ECEB;border-radius:8px;padding:3px 8px}
-.foot{font-size:11px;color:var(--mut);text-align:center;margin:18px 0 30px}
-.hide{display:none}
-.stale{background:#fff4e5;color:#7a4a00;border:1px solid #f1c27d;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px}
-.msg{font-size:13px;color:var(--mut)}
+.t{border-radius:14px;padding:10px 6px;text-align:center;color:#fff;background:var(--tbg);border:2px solid var(--tbd);min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:2px;cursor:pointer}
+.t b{font-size:16px}.t small{font-size:12px;opacity:.9}.t.busy{background:var(--busy);border-color:var(--busyB)}.t .am{font-size:15px;font-weight:800}
+.list{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--border);cursor:pointer}
+.row:last-child{border-bottom:0}.row .x{font-size:12px;color:var(--muted);margin-top:2px}.amt{font-weight:800;white-space:nowrap}
+.tag{font-size:11px;padding:2px 7px;border-radius:10px;background:var(--accentSoft);color:var(--accent);margin-right:4px}.tag.v{background:var(--dangerSoft);color:var(--danger)}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.bar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6}
+.bar button{flex:1;border-radius:12px;padding:12px;font-weight:800;font-size:16px;border:0;background:var(--accent);color:#fff}.bar button.r{background:var(--surface);color:var(--danger);border:2px solid var(--danger)}
+.modal{position:fixed;inset:0;background:rgba(10,20,35,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}.modal.on{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:20px}}
+.sheet h3{margin:0 0 2px;font-size:20px}.sub{color:var(--muted);font-size:13px;margin-bottom:8px}
+.close{float:left;border:0;background:var(--surface2);border-radius:10px;padding:6px 12px;color:var(--ink)}
+.ln{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);font-size:16px}.ln .q{background:var(--accentSoft);color:var(--accent);border-radius:8px;padding:2px 8px;font-weight:800}
+.ln .n{flex:1}.ln .n small{display:block;font-size:12px;color:var(--muted)}.ln .p{font-weight:700;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.ed{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:3px 7px;font-size:12px;color:var(--accent)}
+.x2{border:1px solid var(--dangerSoft);background:var(--dangerSoft);color:var(--danger);border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin:10px 0}
+.acts{display:flex;gap:8px;margin-top:6px}.acts button{flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:15px;background:var(--surface);color:var(--accent);border:2px solid var(--accent)}.acts button.r{color:var(--danger);border-color:var(--danger)}
+.f label{display:block;font-size:14px;color:var(--muted);margin:9px 0 4px}.f input,.f select{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;margin:12px 0;font-weight:700}.chk input{width:22px;height:22px}
+.go{width:100%;margin-top:12px;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:16px}.go.r{background:var(--danger)}.go:disabled{opacity:.6}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.chips button{padding:7px 12px;border-radius:18px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-weight:700}.chips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stp{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0}.stp button{width:48px;height:48px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-size:24px;font-weight:800;color:var(--ink)}.stp b{font-size:28px;min-width:40px;text-align:center}
+.warn{background:#FFF6E0;border:1px solid #F0D58C;color:#7A5B00;border-radius:12px;padding:10px;font-size:14px;margin:8px 0}
+.err{color:var(--danger);font-weight:700;min-height:20px;margin-top:8px}
+.disc{background:#FFF6E0;color:#7A5B00;border-radius:10px;padding:6px 10px;font-size:14px;margin:6px 0}
+.toast{position:fixed;left:12px;right:12px;bottom:86px;z-index:30;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
+.toast.on{display:block}.toast.ok{background:#1F7A4D}.toast.bad{background:var(--danger)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;max-width:420px;margin:30px auto}
+.card input{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:16px}
+.foot{font-size:11px;color:var(--muted);text-align:center;margin:18px 0 8px}
+.hide{display:none!important}
 </style>
 </head>
 <body>
-<header>
-  <div class="hrow"><h1 id="cafe">TEMO</h1><span class="ro">👁 مشاهدة فقط</span></div>
-  <div class="sub"><span><span class="dot off" id="dot"></span><span id="upd">بيحمّل...</span></span><span id="shiftInfo"></span></div>
-</header>
+<div class="top"><h1 id="cafe">TEMO</h1><div class="brand">TEMO</div><div class="live off" id="live"><i></i> <span id="upd">بيحمّل...</span></div></div>
 
 <div id="loginView" class="hide">
   <div class="card">
-    <h3 style="margin-top:0;color:#0E6B63">متابعة الكافيه من البيت</h3>
-    <p id="loginMsg" class="msg">اكتب باسورد المتابعة (اللي اتعمل من لوحة المالك على جهاز الكافيه).</p>
+    <h3 style="margin-top:0">متابعة الكافيه</h3>
+    <p id="loginMsg" class="sub">اكتب باسورد المتابعة (اللي اتعمل من لوحة المالك على جهاز الكافيه).</p>
     <input id="pw" type="password" autocomplete="current-password" placeholder="باسورد المتابعة">
-    <button class="btn" id="loginBtn">دخول</button>
+    <button class="go" id="loginBtn">دخول</button>
     <div class="err" id="loginErr"></div>
   </div>
 </div>
 
 <div id="appView" class="hide">
-  <nav>
-    <button data-tab="tables" class="on">الطاولات</button>
-    <button data-tab="checks">الشيكات</button>
-    <button data-tab="shifts">الورديات</button>
-  </nav>
   <main>
     <div id="stale" class="stale hide"></div>
-    <div class="kpis">
-      <div class="kpi"><div class="l">مبيعات الوردية</div><div class="v" id="kSales">—</div></div>
-      <div class="kpi"><div class="l">عدد الشيكات</div><div class="v" id="kCount">—</div></div>
-      <div class="kpi"><div class="l">طاولات مفتوحة</div><div class="v" id="kOpen">—</div></div>
-      <div class="kpi"><div class="l">على الطاولات دلوقتي</div><div class="v" id="kOpenAmt">—</div></div>
+    <div class="shift" id="shiftBox"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" id="tabs">
+      <button data-tab="tables" class="on">الترابيزات</button><button data-tab="checks">الفواتير</button><button data-tab="voids">الإلغاءات</button><button data-tab="exps">المصروفات</button><button data-tab="shifts">الورديات</button>
     </div>
-    <section id="tab-tables">
-      <div class="bar"><button class="chip on" id="onlyBusy">المفتوحة بس</button><button class="chip" id="allTables">كل الطاولات</button></div>
-      <div class="grid" id="tables"></div>
-    </section>
-    <section id="tab-checks" class="hide">
-      <div class="bar" style="flex-wrap:nowrap"><input type="search" id="q" placeholder="دوّر في شيكات الوردية دي (مثلاً: طاولة 12)"></div>
-      <div id="meth" class="meth" style="margin-bottom:10px"></div>
-      <div class="list" id="checks"></div>
-    </section>
-    <section id="tab-shifts" class="hide">
-      <div class="list" id="shifts"></div>
-    </section>
-    <div class="foot">TEMO — الصفحة دي بتتحدّث لوحدها. البيانات متشفّرة بباسورد المتابعة، ومفيش أي تعديل بيتعمل من هنا.<br><a href="#" id="logout" style="color:#6b7b78">خروج من الجهاز ده</a></div>
+    <section id="tab-tables"><div class="grid" id="tables"></div></section>
+    <section id="tab-checks" class="hide"><div class="list" id="checks"></div></section>
+    <section id="tab-voids" class="hide"><div class="list" id="voids"></div></section>
+    <section id="tab-exps" class="hide"><div class="list" id="exps"></div></section>
+    <section id="tab-shifts" class="hide"><div class="list" id="shifts"></div></section>
+    <div class="foot">البيانات متشفّرة بباسورد المتابعة. <a href="#" id="logout" style="color:inherit">خروج من الجهاز ده</a></div>
   </main>
+  <div class="bar hide" id="bar"><button id="bExp">＋ مصروف</button><button class="r" id="bClose">⏻ قفل الوردية</button></div>
 </div>
 
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
 
 <script>
 (function () {
   var ID = (location.pathname.match(/\/c\/([a-f0-9]{16,40})/) || [])[1] || '';
   var KK = 'temo_rw_key_' + ID;
-  var key = null, S = null, dt = 0, lastT = 0, lastOk = 0, tab = 'tables', onlyBusy = true, q = '';
+  var key = null, rawKey = null, S = null, dt = 0, lastT = 0, lastOk = 0, lastGot = 0, tab = 'tables';
+  var pwOkUntil = 0;     // the password was typed again in the last 5 minutes
+  var waiting = {};      // cid -> {label, at}
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function money(n) { n = Math.round(Number(n || 0) * 100) / 100; return n.toLocaleString('en-US') + ' ج'; }
-  function hm(t) { if (!t) return ''; return new Date(Number(t)).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }); }
-  function dtx(t) { if (!t) return ''; return new Date(Number(t)).toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'numeric' }) + ' ' + hm(t); }
-  function ago(t) { var m = Math.max(0, Math.round((Date.now() - Number(t)) / 60000)); if (m < 1) return 'أقل من دقيقة'; if (m < 60) return m + ' د'; if (m < 1440) return Math.floor(m / 60) + ' س ' + (m % 60) + ' د'; return Math.floor(m / 1440) + ' يوم'; }
+  function num(n) { n = Math.round(Number(n || 0) * 100) / 100; return n.toLocaleString('en-US'); }
+  function money(n) { return num(n) + ' ج.م'; }
+  function hm(t) { if (!t) return ''; var d = new Date(Number(t)), h = d.getHours(), ap = h >= 12 ? 'م' : 'ص'; h = h % 12 || 12; return h + ':' + ('0' + d.getMinutes()).slice(-2) + ' ' + ap; }
+  function dm(t) { var d = new Date(Number(t)); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function ago(t) { var m = Math.max(0, Math.round((Date.now() - Number(t)) / 60000)); if (m < 1) return 'دلوقتي'; if (m < 60) return 'من ' + m + ' د'; if (m < 1440) return Math.floor(m / 60) + ' س ' + (m % 60) + ' د'; return Math.floor(m / 1440) + ' يوم'; }
+  function lname(l) { return (l.itemName || '') + (l.variantName ? ' ' + l.variantName : ''); }
   function lineTotal(l) { return Number(l.price || 0) * Number(l.qty || 0); }
   function orderTotal(o) { return (o && o.lines || []).reduce(function (a, l) { return a + lineTotal(l); }, 0); }
+  function canAct() { return !!(S && S.cmds >= 2); }
+
+  // ---- theme: the same colours as the café screen (settings.theme) ----
+  var TH = { navy: ['#F1F3F7', '#1E3A5F', '#36557D', '#9C2F3B', '#BE4E5A', '#DCE5F1', '#9A7618'], classic: ['#EEF1F0', '#0E6B63', '#3FA79C', '#7B1E2E', '#A23B4C', '#DCEEEA', '#B8842E'],
+    coffee: ['#F4EEE6', '#4E3A2C', '#6E5444', '#C4502A', '#DB6A44', '#EADBCB', '#A87A2E'], bordeaux: ['#F7F2F2', '#7A1F35', '#9A3A50', '#C9962E', '#E0B24E', '#F1DDE2', '#B07D2A'],
+    olive: ['#F4F4EE', '#4F5D2F', '#6B7B45', '#A2561C', '#C0723A', '#E4E8D4', '#B07A2A'], graphite: ['#F3F3F4', '#2B2F36', '#474C55', '#C2501C', '#DD6A35', '#E2E3E6', '#B0581E'] };
+  function applyTheme(th) {
+    th = th || {}; var p = TH[th.preset] || TH.navy; if (th.preset === 'temo') p = TH.navy;
+    var r = document.documentElement.style, pick = function (v, d) { return /^#[0-9a-f]{3,8}$/i.test(String(v || '')) ? v : d; };
+    r.setProperty('--bg', pick(th.bg, p[0])); r.setProperty('--accent', pick(th.accent, p[1])); r.setProperty('--tbg', pick(th.tableBg, p[1])); r.setProperty('--tbd', pick(th.tableBorder, p[2]));
+    r.setProperty('--busy', pick(th.tableBusyBg, p[3])); r.setProperty('--busyB', pick(th.tableBusyBorder, p[4])); r.setProperty('--accentSoft', pick(th.accentSoft, p[5])); r.setProperty('--gold', pick(th.gold, p[6]));
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', pick(th.accent, p[1]));
+  }
+
   function showLogin(msg) { $('appView').classList.add('hide'); $('loginView').classList.remove('hide'); if (msg) $('loginMsg').textContent = msg; }
   function showApp() { $('loginView').classList.add('hide'); $('appView').classList.remove('hide'); }
-
   if (!ID) { showLogin('الرابط ناقص — خد الرابط تاني من لوحة المالك.'); $('pw').style.display = $('loginBtn').style.display = 'none'; return; }
   if (!window.crypto || !crypto.subtle || typeof DecompressionStream === 'undefined') { showLogin('المتصفح ده قديم — افتح الرابط من Chrome أو Safari بعد التحديث.'); $('pw').style.display = $('loginBtn').style.display = 'none'; return; }
 
+  // ---- crypto (same as the café: PBKDF2(password, 'temo-watch:'+id) -> AES-256-GCM) ----
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function tob64(u) { var s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
   function hex(u) { return Array.prototype.map.call(new Uint8Array(u), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
   function unhex(h) { var u = new Uint8Array(h.length / 2); for (var i = 0; i < u.length; i++) u[i] = parseInt(h.substr(i * 2, 2), 16); return u; }
   function derive(pw) {
@@ -137,24 +144,29 @@ input[type=search],input[type=password]{width:100%;padding:11px;border:1px solid
       return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('temo-watch:' + ID), iterations: 150000, hash: 'SHA-256' }, k, 256);
     });
   }
-  function useRaw(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); }
+  function useRaw(raw) { rawKey = hex(raw); return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt', 'encrypt']); }
   function decrypt(k, data) {
     var u = b64(data);
     return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, k, u.slice(12)).then(function (gz) {
-      var st = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
-      return new Response(st).text();
+      return new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     }).then(function (t) { return JSON.parse(t); });
   }
+  function encrypt(obj) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj))).then(function (ct) {
+      var c = new Uint8Array(ct), out = new Uint8Array(12 + c.length); out.set(iv, 0); out.set(c, 12); return tob64(out);
+    });
+  }
 
-  var pending = null;  // the last encrypted text we could not open yet (no / wrong password)
+  var pending = null;
   $('loginBtn').onclick = function () {
     var pw = $('pw').value; if (!pw) return;
     $('loginErr').textContent = ''; $('loginBtn').disabled = true; $('loginBtn').textContent = 'لحظة...';
     var raw;
     derive(pw).then(function (r) { raw = r; return useRaw(r); }).then(function (k) {
-      if (!pending) { key = k; try { localStorage.setItem(KK, hex(raw)); } catch (e) {} poll(); return; }
+      if (!pending) { key = k; try { localStorage.setItem(KK, hex(raw)); } catch (e) {} pwOkUntil = Date.now() + 300000; poll(); return; }
       return decrypt(k, pending.d).then(function (d) {
-        key = k; try { localStorage.setItem(KK, hex(raw)); } catch (e) {}
+        key = k; try { localStorage.setItem(KK, hex(raw)); } catch (e) {} pwOkUntil = Date.now() + 300000;
         $('pw').value = ''; got(d, pending); pending = null;
       });
     }).catch(function () { $('loginErr').textContent = 'الباسورد غلط'; })
@@ -163,7 +175,7 @@ input[type=search],input[type=password]{width:100%;padding:11px;border:1px solid
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('loginBtn').click(); });
   $('logout').onclick = function (e) { e.preventDefault(); try { localStorage.removeItem(KK); } catch (x) {} key = null; S = null; dt = 0; showLogin('اكتب باسورد المتابعة.'); };
 
-  function got(d, r) { S = d; dt = r.dt; lastT = r.t; lastOk = Date.now(); showApp(); render(); status(); }
+  function got(d, r) { S = d; dt = r.dt; lastT = r.t; lastOk = Date.now(); lastGot = Date.now(); showApp(); applyTheme(S.theme); render(); status(); checkResults(); }
   var polling = false;
   function poll() {
     if (polling) return; polling = true;
@@ -182,119 +194,240 @@ input[type=search],input[type=password]{width:100%;padding:11px;border:1px solid
     }).catch(function () { status(); }).then(function () { polling = false; });
   }
   function status() {
-    var net = lastOk && Date.now() - lastOk < 20000;
-    var cafeOn = lastT && Date.now() - lastT < 6 * 60000;
-    $('dot').className = 'dot' + (net && cafeOn ? '' : ' off');
-    $('upd').textContent = !net ? 'مفيش نت عندك' : !cafeOn ? 'الكافيه مش متصل' : 'متصل';
+    var net = lastOk && Date.now() - lastOk < 20000, cafeOn = lastT && Date.now() - lastT < 6 * 60000;
+    var live = $('live'); live.className = 'live' + (net && cafeOn ? '' : ' off');
+    var sec = S && S.now ? Math.max(0, Math.round((Date.now() - Math.max(S.now, lastGot - 3000)) / 1000)) : 0;
+    $('upd').textContent = !net ? 'مفيش نت عندك' : !cafeOn ? 'الكافيه مش متصل' : sec < 60 ? 'مباشر — اتحدث من ' + Math.max(1, sec) + ' ثواني' : 'مباشر — اتحدث ' + ago(S.now);
     var st = $('stale');
-    if (S && lastT && !cafeOn) { st.textContent = '⚠️ جهاز الكافيه مبعتش من ' + ago(lastT) + ' (النت عنده فاصل أو الجهاز مقفول). الأرقام اللي تحت هي آخر حاجة وصلت.'; st.classList.remove('hide'); }
-    else if (S && S.now && Date.now() - S.now > 60000) { st.textContent = 'آخر تحديث للأرقام من ' + ago(S.now) + ' — بيتحدّث لوحده كل كام ثانية.'; st.classList.remove('hide'); }
+    if (S && lastT && !cafeOn) { st.textContent = '⚠️ جهاز الكافيه مبعتش ' + ago(lastT) + ' (النت عنده فاصل أو الجهاز مقفول). الأرقام اللي تحت هي آخر حاجة وصلت.'; st.classList.remove('hide'); }
     else st.classList.add('hide');
   }
 
-  function shiftSales() { return S ? (S.sales || []) : []; }
+  // ---- cards: the same numbers as the shift report (the café computes them: S.kpi) ----
+  function kpi() {
+    if (S.kpi) return S.kpi;
+    var k = { sales: 0, cash: 0, insta: 0, visa: 0, count: 0, exp: 0 };
+    (S.sales || []).forEach(function (x) { var t = Number(x.total || 0), m = x.paymentMethod; if (m === 'آجل') return; k.count++; k.sales += t; if (m === 'كاش') k.cash += t; else if (m === 'إنستا باي') k.insta += t; else if (m === 'فيزا') k.visa += t; });
+    k.drawerCash = k.cash; k.net = k.sales; return k;
+  }
   function render() {
     if (!S) return;
-    $('cafe').textContent = S.cafeName || 'TEMO';
-    document.title = 'متابعة ' + (S.cafeName || 'TEMO');
-    $('shiftInfo').textContent = S.shift && S.shift.openedAt ? 'الوردية من ' + dtx(S.shift.openedAt) : 'مفيش وردية مفتوحة';
-    var ss = shiftSales(), tot = ss.reduce(function (a, x) { return a + Number(x.total || 0); }, 0);
-    var open = (S.tables || []).filter(function (t) { var o = t.orderId && S.orders[t.orderId]; return o && (o.lines || []).length; });
-    $('kSales').textContent = money(tot);
-    $('kCount').textContent = ss.length;
-    $('kOpen').textContent = open.length + ' / ' + (S.tables || []).length;
-    $('kOpenAmt').textContent = money(open.reduce(function (a, t) { return a + orderTotal(S.orders[t.orderId]); }, 0));
-    renderTables(); renderChecks(); renderShifts();
+    $('cafe').textContent = S.cafeName || 'TEMO'; document.title = 'متابعة ' + (S.cafeName || 'TEMO');
+    var sh = S.shift;
+    $('shiftBox').className = 'shift' + (sh ? '' : ' off');
+    $('shiftBox').innerHTML = sh ? '<div><span class="dot">●</span> الوردية شغالة من <b>' + hm(sh.openedAt) + '</b></div>' + (sh.staffName ? '<div>الكاشير: <b>' + esc(sh.staffName) + '</b></div>' : '') : '<div><span class="dot">●</span> مفيش وردية مفتوحة</div>';
+    var k = kpi(), h = '';
+    if (sh) {
+      h += '<div class="k main"><span>إجمالي المبيعات</span><b>' + money(k.sales) + '</b></div>';
+      h += '<div class="k"><span>كاش</span><b>' + num(k.cash) + '</b></div>';
+      if (k.visa) h += '<div class="k"><span>فيزا</span><b>' + num(k.visa) + '</b></div>';
+      if (k.insta) h += '<div class="k"><span>إنستا باي</span><b>' + num(k.insta) + '</b></div>';
+      h += '<div class="k"><span>عدد الفواتير</span><b>' + num(k.count) + '</b></div>';
+      if (k.exp) {
+        h += '<div class="k"><span>مصروفات من الدرج</span><b>− ' + num(k.exp) + '</b></div>';
+        h += '<div class="k"><span>الكاش في الدرج</span><b>' + num(k.drawerCash) + '</b></div>';
+        h += '<div class="k net"><span>الإجمالي الكلي (بعد المصروفات)</span><b>' + money(k.net) + '</b></div>';
+      }
+    }
+    $('kpis').innerHTML = h;
+    $('bar').classList.toggle('hide', !canAct());
+    $('bClose').classList.toggle('hide', !sh);
+    renderTables(); renderChecks(); renderVoids(); renderExps(); renderShifts();
+    if (openTableId) refreshTableSheet();
   }
   function renderTables() {
     var html = '';
     (S.tables || []).forEach(function (t) {
       var o = t.orderId && S.orders[t.orderId]; var busy = o && (o.lines || []).length;
-      if (onlyBusy && !busy) return;
       var first = busy ? Math.min.apply(null, o.lines.map(function (l) { return Number(l.sentAt || o.createdAt || Date.now()); })) : 0;
-      var items = busy ? o.lines.reduce(function (a, l) { return a + Number(l.qty || 0); }, 0) : 0;
-      html += '<div class="t' + (busy ? ' busy' : '') + '" data-t="' + esc(t.id) + '"><div class="n">' + esc(t.name) + '</div>'
-        + (busy ? '<div class="a">' + money(orderTotal(o)) + '</div><div class="m">' + items + ' صنف · ' + ago(first) + '</div>' : '<div class="m" style="margin-top:8px">فاضية</div>') + '</div>';
+      html += '<div class="t' + (busy ? ' busy' : '') + '" data-t="' + esc(t.id) + '"><b>' + esc(t.name) + '</b>' + (busy ? '<span class="am">' + num(orderTotal(o)) + '</span>' + (Date.now() - first >= 60000 ? '<small>' + ago(first) + '</small>' : '') : '') + '</div>';
     });
-    $('tables').innerHTML = html || '<div class="empty" style="grid-column:1/-1">مفيش طاولات مفتوحة دلوقتي</div>';
+    $('tables').innerHTML = html || '<div class="empty" style="grid-column:1/-1">مفيش ترابيزات</div>';
   }
-  function lineHtml(l, showPend) {
-    var d = [l.variantName, (l.extraNames || []).join('، '), l.note].filter(Boolean).join(' — ');
-    var pend = showPend && Number(l.qty || 0) > Number(l.sentQty || 0) ? '<div class="pend">لسه متبعتش للبار</div>' : '';
-    return '<div class="ln"><div><div>' + esc(l.qty) + ' × ' + esc(l.itemName) + '</div>' + (d ? '<div class="d">' + esc(d) + '</div>' : '') + pend + '</div><div class="amt">' + money(lineTotal(l)) + '</div></div>';
-  }
-  function openSheet(html) { $('sheet').innerHTML = '<button class="close" id="cl">قفل</button>' + html; $('modal').classList.add('on'); $('cl').onclick = closeSheet; }
-  function closeSheet() { $('modal').classList.remove('on'); }
-  $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeSheet(); });
-  $('tables').addEventListener('click', function (e) {
-    var el = e.target.closest('.t'); if (!el || !S) return;
-    var t = (S.tables || []).filter(function (x) { return x.id === el.getAttribute('data-t'); })[0]; if (!t) return;
-    var o = t.orderId && S.orders[t.orderId];
-    if (!o || !(o.lines || []).length) { openSheet('<h3>' + esc(t.name) + '</h3><div class="empty">الطاولة فاضية</div>'); return; }
-    openSheet('<h3>' + esc(t.name) + '</h3><div style="font-size:12px;color:#6b7b78">مفتوحة من ' + hm(o.createdAt) + (o.sentBy ? ' · ' + esc(o.sentBy) : '') + '</div>'
-      + o.lines.map(function (l) { return lineHtml(l, true); }).join('') + '<div class="tot"><span>الإجمالي</span><span>' + money(orderTotal(o)) + '</span></div>');
-  });
-  $('onlyBusy').onclick = function () { onlyBusy = true; this.classList.add('on'); $('allTables').classList.remove('on'); renderTables(); };
-  $('allTables').onclick = function () { onlyBusy = false; this.classList.add('on'); $('onlyBusy').classList.remove('on'); renderTables(); };
-
-  var shownChecks = [];
   function renderChecks() {
-    var list = shiftSales().slice();
-    var voids = (S.voids || []).map(function (v) { return Object.assign({ __void: true }, v); });
-    if (q) { list = list.filter(function (x) { return String(x.tableName || '').indexOf(q) !== -1; }); voids = voids.filter(function (x) { return String(x.tableName || '').indexOf(q) !== -1; }); }
-    var by = {}; list.forEach(function (x) { var k = x.paymentMethod || 'كاش'; by[k] = (by[k] || 0) + Number(x.total || 0); });
-    $('meth').innerHTML = (q ? '<span>نتايج البحث: ' + list.length + '</span>' : '') + Object.keys(by).map(function (k) { return '<span>' + esc(k) + ': <b>' + money(by[k]) + '</b></span>'; }).join('')
-      + (voids.length ? '<span style="color:#8f2a2a">ملغي: ' + voids.length + '</span>' : '');
-    list = list.concat(voids).sort(function (a, b) { return Number(b.closedAt || b.voidedAt || 0) - Number(a.closedAt || a.voidedAt || 0); });
-    shownChecks = list;
+    var list = (S.sales || []).slice().sort(function (a, b) { return Number(b.closedAt || 0) - Number(a.closedAt || 0); });
     $('checks').innerHTML = list.length ? list.map(function (x, i) {
-      return '<div class="row" data-i="' + i + '"><div><div>' + esc(x.tableName || 'تيك أواي') + (x.__void ? '<span class="tag v">ملغي</span>' : '<span class="tag">' + esc(x.paymentMethod || 'كاش') + '</span>') + (x.partial ? '<span class="tag">جزء</span>' : '') + (x.orderType === 'delivery' ? '<span class="tag">🛵 دليفري</span>' : x.orderType === 'takeaway' ? '<span class="tag">🥡 تيك أواي</span>' : '') + '</div>'
-        + '<div class="x">' + hm(x.closedAt || x.voidedAt) + (x.staffName ? ' · ' + esc(x.staffName) : '') + (x.customerName ? ' · ' + esc(x.customerName) : '') + '</div></div><div class="amt">' + money(x.total) + '</div></div>';
-    }).join('') : '<div class="empty">' + (q ? 'مفيش نتايج في الوردية دي' : 'لسه مفيش شيكات في الوردية دي') + '</div>';
+      return '<div class="row" data-i="' + i + '"><div><div>' + esc(x.tableName || 'تيك أواي') + '<span class="tag">' + esc(x.paymentMethod || 'كاش') + '</span>' + (x.discount && x.discount.amount ? '<span class="tag">خصم</span>' : '') + '</div>'
+        + '<div class="x">' + hm(x.closedAt) + (x.staffName ? ' · ' + esc(x.staffName) : '') + (x.customerName ? ' · ' + esc(x.customerName) : '') + '</div></div><div class="amt">' + num(x.total) + '</div></div>';
+    }).join('') : '<div class="empty">لسه مفيش فواتير في الوردية دي</div>';
+    $('checks').__list = list;
   }
-  $('checks').addEventListener('click', function (e) {
-    var el = e.target.closest('.row'); if (!el) return; var x = shownChecks[Number(el.getAttribute('data-i'))]; if (!x) return;
-    openSheet('<h3>' + esc(x.tableName || 'تيك أواي') + (x.__void ? ' — ملغي' : '') + '</h3><div style="font-size:12px;color:#6b7b78">' + dtx(x.closedAt || x.voidedAt) + ' · ' + esc(x.paymentMethod || '') + (x.staffName ? ' · ' + esc(x.staffName) : '') + (x.voidReason ? ' · السبب: ' + esc(x.voidReason) : '') + '</div>'
-      + (x.lines || []).map(function (l) { return lineHtml(l, false); }).join('') + '<div class="tot"><span>الإجمالي</span><span>' + money(x.total) + '</span></div>'
-      + (x.delivery ? '<div style="font-size:13px;margin-top:8px">' + [x.delivery.name, x.delivery.address, x.delivery.driver && ('الطيار: ' + x.delivery.driver)].filter(Boolean).map(esc).join('<br>') + '</div>' : '')
-      + (x.instaProof === 'yes' ? '<div style="font-size:12px;color:#6b7b78;margin-top:8px">صورة التحويل موجودة على جهاز الكافيه</div>' : ''));
-  });
-  var qt = null;
-  $('q').addEventListener('input', function () { var v = this.value.trim(); clearTimeout(qt); qt = setTimeout(function () { q = v; if (S) renderChecks(); }, 250); });
-
+  function renderVoids() {
+    var list = (S.voids || []).slice().sort(function (a, b) { return Number(b.voidedAt || 0) - Number(a.voidedAt || 0); });
+    $('voids').innerHTML = list.length ? list.map(function (x, i) {
+      return '<div class="row" data-i="' + i + '"><div><div>' + esc(x.tableName || '') + '<span class="tag v">ملغي</span></div><div class="x">' + hm(x.voidedAt) + (x.staffName ? ' · ' + esc(x.staffName) : '') + (x.reason ? ' · ' + esc(x.reason) : '') + '</div></div><div class="amt">' + num(x.total) + '</div></div>';
+    }).join('') : '<div class="empty">مفيش إلغاءات في الوردية دي</div>';
+    $('voids').__list = list;
+  }
+  function renderExps() {
+    var list = (S.expenses || []).slice().sort(function (a, b) { return Number(b.at || 0) - Number(a.at || 0); });
+    $('exps').innerHTML = list.length ? list.map(function (x) {
+      return '<div class="row" style="cursor:default"><div><div>' + esc(x.category || '') + '</div><div class="x">' + hm(x.at) + (x.note ? ' · ' + esc(x.note) : '') + '</div></div><div class="amt">' + num(x.amount) + '</div></div>';
+    }).join('') : '<div class="empty">مفيش مصروفات من درج الوردية دي</div>';
+  }
   function renderShifts() {
     var hist = (S.shiftHistory || []).slice().reverse(), sums = S.summaries || {};
-    var cur = S.shift && S.shift.openedAt ? '<div class="row" style="cursor:default;background:#eef6f5"><div><div><b>الوردية الحالية</b></div><div class="x">من ' + dtx(S.shift.openedAt) + '</div></div><div class="amt">' + $('kSales').textContent + '</div></div>' : '';
-    $('shifts').innerHTML = cur + (hist.length ? hist.map(function (h) {
+    $('shifts').innerHTML = hist.length ? hist.map(function (h) {
       var sm = sums[h.id];
-      return '<div class="row" data-s="' + esc(h.id) + '"><div><div>' + dtx(h.openedAt) + ' ← ' + hm(h.closedAt) + '</div><div class="x">' + (sm ? sm.count + ' شيك' + (sm.voidCount ? ' · ملغي ' + sm.voidCount : '') : '') + (h.staffName ? ' · ' + esc(h.staffName) : '') + '</div></div><div class="amt">' + (sm ? money(sm.total) : '') + '</div></div>';
-    }).join('') : '<div class="empty">مفيش ورديات قديمة</div>');
+      return '<div class="row" style="cursor:default"><div><div>' + dm(h.openedAt) + ' ' + hm(h.openedAt) + ' ← ' + hm(h.closedAt) + '</div><div class="x">' + (sm ? sm.count + ' فاتورة' + (sm.voidCount ? ' · ملغي ' + sm.voidCount : '') : '') + (h.staffName ? ' · ' + esc(h.staffName) : '') + '</div></div><div class="amt">' + (sm ? num(sm.total) : '') + '</div></div>';
+    }).join('') : '<div class="empty">مفيش ورديات قديمة</div>';
   }
-  $('shifts').addEventListener('click', function (e) {
-    var el = e.target.closest('.row[data-s]'); if (!el || !S) return; var id = el.getAttribute('data-s');
-    var h = (S.shiftHistory || []).filter(function (x) { return x.id === id; })[0] || {}; var sm = (S.summaries || {})[id];
-    if (!sm) { openSheet('<h3>الوردية</h3><div class="empty">مفيش تفاصيل للوردية دي</div>'); return; }
-    var by = sm.byMethod || {};
-    openSheet('<h3>' + dtx(h.openedAt) + ' ← ' + hm(h.closedAt) + '</h3>'
-      + Object.keys(by).map(function (k) { return '<div class="ln"><div>' + esc(k) + '</div><div class="amt">' + money(by[k]) + '</div></div>'; }).join('')
-      + (sm.voidCount ? '<div class="ln"><div style="color:#8f2a2a">ملغي (' + sm.voidCount + ')</div><div class="amt">' + money(sm.voidTotal) + '</div></div>' : '')
-      + '<div class="tot"><span>الإجمالي (' + sm.count + ' شيك)</span><span>' + money(sm.total) + '</span></div>'
-      + '<div style="font-size:12px;color:#6b7b78;margin-top:10px">تفاصيل كل شيك في الورديات القديمة موجودة في لوحة المالك على جهاز الكافيه.</div>');
+  function lineRow(l, act) {
+    var d = [(l.extraNames || []).join(' '), l.note].filter(Boolean).join(' — ');
+    return '<div class="ln"><span class="q">' + esc(l.qty) + '</span><span class="n">' + esc(lname(l)) + (d ? '<small>' + esc(d) + '</small>' : '') + '</span><span class="p">' + num(lineTotal(l))
+      + (act ? ' <button class="ed" data-price="' + esc(l.id) + '">✎ السعر</button>' : '') + '</span>' + (act ? '<button class="x2" data-del="' + esc(l.id) + '">🗑 حذف</button>' : '') + '</div>';
+  }
+
+  // ---- sheets ----
+  var openTableId = null;
+  function openSheet(html) { $('sheet').innerHTML = '<button class="close" id="cl">قفل</button>' + html; $('modal').classList.add('on'); $('cl').onclick = closeSheet; }
+  function closeSheet() { $('modal').classList.remove('on'); openTableId = null; }
+  $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeSheet(); });
+  function curTable() { var t = (S.tables || []).filter(function (x) { return x.id === openTableId; })[0]; return t ? { t: t, o: t.orderId && S.orders[t.orderId] } : null; }
+  function refreshTableSheet() { if ($('sheet').getAttribute('data-kind') === 'table') showTable(openTableId, true); }
+  function showTable(id, keep) {
+    openTableId = id; var x = curTable(); if (!x) return;
+    var t = x.t, o = x.o, act = canAct();
+    if (!o || !(o.lines || []).length) { if (keep) { closeSheet(); return; } openSheet('<h3>' + esc(t.name) + '</h3><div class="empty">الترابيزة دي مفيهاش طلبات</div>'); $('sheet').setAttribute('data-kind', 'empty'); return; }
+    var first = Math.min.apply(null, o.lines.map(function (l) { return Number(l.sentAt || o.createdAt || Date.now()); }));
+    var od = o.ownerDiscount;
+    openSheet('<h3>' + esc(t.name) + '</h3><div class="sub">مفتوحة من ' + hm(first) + (o.sentBy ? ' — ' + esc(o.sentBy) : '') + '</div>'
+      + o.lines.map(function (l) { return lineRow(l, act); }).join('')
+      + (od ? '<div class="disc">خصم المالك: ' + (od.amount ? num(od.amount) + ' ج' : od.pct + '%') + ' — ' + esc(od.reason || '') + '</div>' : '')
+      + '<div class="tot"><span>الإجمالي</span><span>' + money(orderTotal(o)) + '</span></div>'
+      + (act ? '<div class="acts"><button id="aDisc">٪ خصم</button><button class="r" id="aVoid">✕ إلغاء الترابيزة</button></div>' : ''));
+    openTableId = id; $('sheet').setAttribute('data-kind', 'table');
+    if (!act) return;
+    Array.prototype.forEach.call($('sheet').querySelectorAll('[data-del]'), function (b) { b.onclick = function () { delForm(b.getAttribute('data-del')); }; });
+    Array.prototype.forEach.call($('sheet').querySelectorAll('[data-price]'), function (b) { b.onclick = function () { priceForm(b.getAttribute('data-price')); }; });
+    $('aDisc').onclick = discForm; $('aVoid').onclick = voidForm;
+  }
+  $('tables').addEventListener('click', function (e) { var el = e.target.closest('.t'); if (el && S) showTable(el.getAttribute('data-t')); });
+  $('checks').addEventListener('click', function (e) {
+    var el = e.target.closest('.row'); if (!el) return; var x = ($('checks').__list || [])[Number(el.getAttribute('data-i'))]; if (!x) return;
+    openSheet('<h3>' + esc(x.tableName || 'تيك أواي') + '</h3><div class="sub">' + dm(x.closedAt) + ' ' + hm(x.closedAt) + ' · ' + esc(x.paymentMethod || '') + (x.staffName ? ' · ' + esc(x.staffName) : '') + '</div>'
+      + (x.lines || []).map(function (l) { return lineRow(l, false); }).join('') + '<div class="tot"><span>الإجمالي</span><span>' + money(x.total) + '</span></div>');
+    $('sheet').setAttribute('data-kind', 'check');
+  });
+  $('voids').addEventListener('click', function (e) {
+    var el = e.target.closest('.row'); if (!el) return; var x = ($('voids').__list || [])[Number(el.getAttribute('data-i'))]; if (!x) return;
+    openSheet('<h3>' + esc(x.tableName || '') + ' — ملغي</h3><div class="sub">' + hm(x.voidedAt) + (x.staffName ? ' · ' + esc(x.staffName) : '') + (x.reason ? ' · السبب: ' + esc(x.reason) : '') + '</div>'
+      + (x.lines || []).map(function (l) { return lineRow(l, false); }).join('') + '<div class="tot"><span>الإجمالي</span><span>' + money(x.total) + '</span></div>');
+    $('sheet').setAttribute('data-kind', 'void');
   });
 
-  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) {
+  // ---- actions (password again if not typed in the last 5 minutes) ----
+  function pwField() { return Date.now() < pwOkUntil ? '' : '<label>باسورد المتابعة</label><input id="fPw" type="password" autocomplete="current-password">'; }
+  var REASONS = ['الزبون غيّر رأيه', 'اتأخر', 'غلط في الطلب', 'زبون دايم'];
+  function reasonField(ph) { return '<label>السبب (لازم)</label><input id="fWhy" placeholder="' + esc(ph || 'اكتب السبب') + '"><div class="chips" id="fWhyChips">' + REASONS.map(function (r) { return '<button type="button">' + esc(r) + '</button>'; }).join('') + '</div>'; }
+  function wireReasons() { var c = $('fWhyChips'); if (c) Array.prototype.forEach.call(c.querySelectorAll('button'), function (b) { b.onclick = function () { $('fWhy').value = b.textContent; }; }); }
+  function back() { if (openTableId) showTable(openTableId); else closeSheet(); }
+  function checkPw() {
+    if (Date.now() < pwOkUntil) return Promise.resolve();
+    var pw = ($('fPw') || {}).value || ''; if (!pw) return Promise.reject(new Error('اكتب باسورد المتابعة'));
+    return derive(pw).then(function (r) { if (hex(r) !== rawKey) throw new Error('الباسورد غلط'); pwOkUntil = Date.now() + 300000; });
+  }
+  function send(cmd, label) {
+    var btn = $('fGo'), err = $('fErr'); if (err) err.textContent = '';
+    if (btn) btn.disabled = true;
+    return checkPw().then(function () {
+      var cid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      cmd.cid = cid; cmd.t = Date.now();
+      return encrypt(cmd).then(function (c) {
+        return fetch('/cmd/' + ID, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cid: cid, c: c }) });
+      }).then(function (r) {
+        if (r.status === 404) throw new Error('سيرفر المتابعة محتاج تحديث عشان الأوامر تشتغل');
+        if (r.status === 429) throw new Error('فيه أوامر كتير مستنية — استنى شوية');
+        if (!r.ok) throw new Error('مقدرتش أبعت — جرّب تاني');
+        waiting[cid] = { label: label, at: Date.now() };
+        toast('⏳ ' + label + ' — بيتبعت للكافيه…', '');
+        back();
+      });
+    }).catch(function (e) { if (err) err.textContent = e.message || 'حصلت مشكلة'; if (btn) btn.disabled = false; });
+  }
+  function checkResults() {
+    var res = (S && S.results) || [];
+    Object.keys(waiting).forEach(function (cid) {
+      var r = res.filter(function (x) { return x.cid === cid; })[0];
+      if (r) { delete waiting[cid]; toast((r.ok ? '✓ ' : '✗ ') + r.msg, r.ok ? 'ok' : 'bad', 6000); }
+      else if (Date.now() - waiting[cid].at > 45000) { delete waiting[cid]; toast('✗ الأمر لسه موصلش للكافيه — اتأكد إن جهاز الكافيه شغال وفيه نت', 'bad', 7000); }
+    });
+  }
+  var tt = null;
+  function toast(msg, kind, ms) { var t = $('toast'); t.textContent = msg; t.className = 'toast on' + (kind ? ' ' + kind : ''); clearTimeout(tt); tt = setTimeout(function () { if (!Object.keys(waiting).length) t.className = 'toast'; }, ms || 45000); }
+
+  function findLine(id) { var x = curTable(); var l = x && x.o && (x.o.lines || []).filter(function (y) { return y.id === id; })[0]; return l ? { t: x.t, o: x.o, l: l } : null; }
+  function delForm(lineId) {
+    var x = findLine(lineId); if (!x) return; var q = Number(x.l.qty) || 1, n = 1;
+    openSheet('<h3>حذف ' + esc(lname(x.l)) + '</h3><div class="sub">' + esc(x.t.name) + '</div><div class="f">'
+      + (q > 1 ? '<label>تحذف كام؟</label><div class="stp"><button type="button" id="fP">+</button><b id="fN">1</b><button type="button" id="fM">−</button></div><div class="sub" style="text-align:center">من ' + q + '</div>' : '')
+      + reasonField() + pwField() + '<button class="go r" id="fGo">حذف</button><div class="err" id="fErr"></div></div>');
+    wireReasons();
+    var upd = function () { if ($('fN')) $('fN').textContent = n; $('fGo').textContent = 'حذف ' + n + ' ' + lname(x.l); };
+    if ($('fP')) { $('fP').onclick = function () { n = Math.min(q, n + 1); upd(); }; $('fM').onclick = function () { n = Math.max(1, n - 1); upd(); }; }
+    upd();
+    $('fGo').onclick = function () { var why = $('fWhy').value.trim(); if (!why) { $('fErr').textContent = 'اكتب السبب'; return; } send({ type: 'delLine', tableId: x.t.id, orderId: x.t.orderId, lineId: lineId, qty: n, reason: why }, 'حذف ' + n + ' ' + lname(x.l) + ' من ' + x.t.name); };
+  }
+  function priceForm(lineId) {
+    var x = findLine(lineId); if (!x) return; var q = Number(x.l.qty) || 1;
+    openSheet('<h3>تعديل سعر ' + esc(lname(x.l)) + '</h3><div class="sub">السعر دلوقتي ' + num(x.l.price) + ' للواحد (' + q + ' × ' + num(x.l.price) + ' = ' + num(lineTotal(x.l)) + ')</div><div class="f">'
+      + '<label>السعر الجديد للواحد</label><input id="fPrice" type="number" inputmode="decimal" min="0">' + reasonField() + pwField() + '<button class="go" id="fGo">حفظ السعر</button><div class="err" id="fErr"></div></div>');
+    wireReasons();
+    $('fPrice').oninput = function () { var p = Number(this.value); $('fGo').textContent = this.value !== '' && p >= 0 ? 'حفظ السعر (' + q + ' × ' + num(p) + ' = ' + num(q * p) + ')' : 'حفظ السعر'; };
+    $('fGo').onclick = function () { var p = $('fPrice').value, why = $('fWhy').value.trim(); if (p === '' || !(Number(p) >= 0)) { $('fErr').textContent = 'اكتب السعر'; return; } if (!why) { $('fErr').textContent = 'اكتب السبب'; return; } send({ type: 'price', tableId: x.t.id, orderId: x.t.orderId, lineId: lineId, price: Number(p), reason: why }, 'تعديل سعر ' + lname(x.l)); };
+  }
+  function discForm() {
+    var x = curTable(); if (!x || !x.o) return; var tot = orderTotal(x.o), pct = 0, od = x.o.ownerDiscount;
+    openSheet('<h3>خصم على ' + esc(x.t.name) + '</h3><div class="sub">الإجمالي ' + money(tot) + ' — الكاشير هيلاقي الخصم جاهز وهو بيحاسب</div><div class="f">'
+      + '<div class="chips" id="fPct">' + [5, 10, 15, 20].map(function (p) { return '<button type="button" data-p="' + p + '">' + p + '%</button>'; }).join('') + '</div>'
+      + '<label>أو خصم بمبلغ (جنيه)</label><input id="fAmt" type="number" inputmode="numeric" min="0">' + reasonField('سبب الخصم') + pwField()
+      + '<button class="go" id="fGo">حط الخصم</button>' + (od ? '<button class="go r" id="fDel" style="margin-top:8px">شيل الخصم</button>' : '') + '<div class="err" id="fErr"></div></div>');
+    wireReasons();
+    var upd = function () { var a = Number($('fAmt').value) || 0, d = a ? Math.min(tot, a) : Math.round(tot * pct / 100); $('fGo').textContent = d ? 'حط خصم ' + num(d) + ' ج (المطلوب ' + num(tot - d) + ')' : 'حط الخصم'; };
+    Array.prototype.forEach.call($('fPct').querySelectorAll('button'), function (b) { b.onclick = function () { pct = Number(b.getAttribute('data-p')); $('fAmt').value = ''; Array.prototype.forEach.call($('fPct').querySelectorAll('button'), function (y) { y.classList.toggle('on', y === b); }); upd(); }; });
+    $('fAmt').oninput = function () { pct = 0; Array.prototype.forEach.call($('fPct').querySelectorAll('button'), function (y) { y.classList.remove('on'); }); upd(); };
+    $('fGo').onclick = function () { var a = Number($('fAmt').value) || 0, why = $('fWhy').value.trim(); if (!a && !pct) { $('fErr').textContent = 'اختار نسبة أو اكتب مبلغ'; return; } if (!why) { $('fErr').textContent = 'اكتب سبب الخصم'; return; } send({ type: 'discount', tableId: x.t.id, orderId: x.t.orderId, pct: a ? 0 : pct, amount: a, reason: why }, 'خصم على ' + x.t.name); };
+    if ($('fDel')) $('fDel').onclick = function () { send({ type: 'discount', tableId: x.t.id, orderId: x.t.orderId, pct: 0, amount: 0, reason: '' }, 'شيل الخصم من ' + x.t.name); };
+  }
+  function voidForm() {
+    var x = curTable(); if (!x || !x.o) return;
+    openSheet('<h3>إلغاء ' + esc(x.t.name) + ' كلها</h3><div class="sub">' + x.o.lines.length + ' صنف — ' + money(orderTotal(x.o)) + ' — ورقة الإلغاء هتطلع على البار</div><div class="f">' + reasonField() + pwField()
+      + '<button class="go r" id="fGo">إلغاء الترابيزة</button><div class="err" id="fErr"></div></div>');
+    wireReasons();
+    $('fGo').onclick = function () { var why = $('fWhy').value.trim(); if (!why) { $('fErr').textContent = 'اكتب السبب'; return; } send({ type: 'voidTable', tableId: x.t.id, orderId: x.t.orderId, reason: why }, 'إلغاء ' + x.t.name); };
+  }
+  $('bExp').onclick = function () {
+    openTableId = null; var cats = (S.expCats && S.expCats.length ? S.expCats : ['طلبات يومية', 'أخرى']);
+    openSheet('<h3>إضافة مصروف</h3><div class="f"><label>القسم</label><select id="fCat">' + cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>'
+      + '<label>المبلغ</label><input id="fAmt" type="number" inputmode="decimal" min="0"><label>ملاحظة</label><input id="fNote">'
+      + (S.shift ? '<label class="chk"><input type="checkbox" id="fShift" checked> اتدفع من درج الوردية</label>' : '') + pwField()
+      + '<button class="go" id="fGo">حفظ المصروف</button><div class="err" id="fErr"></div></div>');
+    $('fGo').onclick = function () { var a = Number($('fAmt').value) || 0; if (!(a > 0)) { $('fErr').textContent = 'اكتب المبلغ'; return; } send({ type: 'expense', category: $('fCat').value, amount: a, note: $('fNote').value.trim(), toShift: !!($('fShift') && $('fShift').checked) }, 'مصروف ' + num(a) + ' ج'); };
+  };
+  $('bClose').onclick = function () {
+    openTableId = null; var k = kpi();
+    var open = (S.tables || []).filter(function (t) { var o = t.orderId && S.orders[t.orderId]; return o && (o.lines || []).length; }).length;
+    openSheet('<h3>قفل الوردية</h3><div class="sub">الوردية شغالة من ' + hm(S.shift && S.shift.openedAt) + (S.shift && S.shift.staffName ? ' — الكاشير ' + esc(S.shift.staffName) : '') + '</div>'
+      + '<div class="tot"><span>الإجمالي الكلي</span><span>' + money(k.net) + '</span></div><div class="tot" style="font-size:16px;margin-top:0"><span>الكاش في الدرج</span><span>' + money(k.drawerCash) + '</span></div>'
+      + (open ? '<div class="warn">فيه ' + open + ' ترابيزات مفتوحة — هتفضل مفتوحة للوردية الجاية.</div>' : '')
+      + '<div class="sub">تقرير الوردية هيطلع على طابعة الكاشير في المحل.</div><div class="f">' + pwField() + '<button class="go r" id="fGo">⏻ قفل الوردية</button><div class="err" id="fErr"></div></div>');
+    $('fGo').onclick = function () { send({ type: 'closeShift' }, 'قفل الوردية'); };
+  };
+
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
     b.onclick = function () {
       var t = b.getAttribute('data-tab'); tab = t;
-      Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (x) { x.classList.toggle('on', x === b); });
-      ['tables', 'checks', 'shifts'].forEach(function (k) { $('tab-' + k).classList.toggle('hide', k !== t); });
+      Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (x) { x.classList.toggle('on', x === b); });
+      ['tables', 'checks', 'voids', 'exps', 'shifts'].forEach(function (k) { $('tab-' + k).classList.toggle('hide', k !== t); });
     };
   });
 
   var saved = ''; try { saved = localStorage.getItem(KK) || ''; } catch (e) {}
   (saved && saved.length === 64 ? useRaw(unhex(saved)).then(function (k) { key = k; }) : Promise.resolve()).catch(function () {}).then(function () { poll(); });
   setInterval(function () { if (!document.hidden) poll(); }, 3000);
+  setInterval(function () { status(); checkResults(); }, 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
-  setInterval(function () { status(); if (tab === 'tables' && S) renderTables(); }, 30000);
+  setInterval(function () { if (tab === 'tables' && S) renderTables(); }, 30000);
 })();
 </script>
 </body>
