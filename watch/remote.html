@@ -207,7 +207,7 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
   function kpi() {
     if (S.kpi) return S.kpi;
     var k = { sales: 0, cash: 0, insta: 0, visa: 0, count: 0, exp: 0 };
-    (S.sales || []).forEach(function (x) { var t = Number(x.total || 0), m = x.paymentMethod; if (m === 'آجل') return; k.count++; k.sales += t; if (m === 'كاش') k.cash += t; else if (m === 'إنستا باي') k.insta += t; else if (m === 'فيزا') k.visa += t; });
+    (S.sales || []).forEach(function (x) { var t = Number(x.total || 0), m = x.paymentMethod; if (m === 'آجل') return; k.count++; k.sales += t; if (m === 'كاش') k.cash += t; else if (m === 'إنستا باي') k.insta += t; else if (m === 'فيزا') k.visa += t; else if (m === 'محفظة') k.voda = (k.voda || 0) + t; });
     k.drawerCash = k.cash; k.net = k.sales; return k;
   }
   function render() {
@@ -222,6 +222,7 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
       h += '<div class="k"><span>كاش</span><b>' + num(k.cash) + '</b></div>';
       if (k.visa) h += '<div class="k"><span>فيزا</span><b>' + num(k.visa) + '</b></div>';
       if (k.insta) h += '<div class="k"><span>إنستا باي</span><b>' + num(k.insta) + '</b></div>';
+      if (k.voda) h += '<div class="k"><span>محفظة</span><b>' + num(k.voda) + '</b></div>';
       h += '<div class="k"><span>عدد الفواتير</span><b>' + num(k.count) + '</b></div>';
       if (k.exp) {
         h += '<div class="k"><span>مصروفات من الدرج</span><b>− ' + num(k.exp) + '</b></div>';
