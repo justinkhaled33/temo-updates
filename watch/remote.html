@@ -239,15 +239,15 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
     }
     if (sh && S.report && S.report.length) h += '<button class="k repbtn" id="bRep" type="button"><b>📄 تقرير الوردية</b></button>';
     $('kpis').innerHTML = h;
-    if ($('bRep')) $('bRep').onclick = showReport;
+    if ($('bRep')) $('bRep').onclick = function () { showReport(); };
     $('bar').classList.toggle('hide', !canAct());
     $('bClose').classList.toggle('hide', !sh);
     renderTables(); renderChecks(); renderVoids(); renderExps(); renderShifts();
     if (openTableId) refreshTableSheet();
   }
   // 2.9.8: the full shift report, drawn from the same lines the café prints
-  function showReport() {
-    var L = (S && S.report) || [], out = '';
+  function showReport(lines) {
+    var L = lines || (S && S.report) || [], out = '';
     L.forEach(function (ln) {
       ln = String(ln);
       if (/^__(CAFE|BRAND|FOOT|HR|HRDASH)__/.test(ln)) return;
@@ -296,8 +296,13 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
     var hist = (S.shiftHistory || []).slice().reverse(), sums = S.summaries || {};
     $('shifts').innerHTML = hist.length ? hist.map(function (h) {
       var sm = sums[h.id];
-      return '<div class="row" style="cursor:default"><div><div>' + dm(h.openedAt) + ' ' + hm(h.openedAt) + ' ← ' + hm(h.closedAt) + '</div><div class="x">' + (sm ? sm.count + ' فاتورة' + (sm.voidCount ? ' · ملغي ' + sm.voidCount : '') : '') + (h.staffName ? ' · ' + esc(h.staffName) : '') + '</div></div><div class="amt">' + (sm ? num(sm.total) : '') + '</div></div>';
+      var hasRep = S.oldReports && S.oldReports[h.id];
+      if (!sm && hasRep) { var tl = hasRep.filter(function (x) { return /^__TOTAL__/.test(x); })[0], nl = hasRep.filter(function (x) { return /^__INFO2__عدد الفواتير\t/.test(x); })[0];
+        sm = { total: tl ? Number(String(tl).replace(/[^0-9.]/g, '')) : 0, count: nl ? Number(String(nl).split('\t')[1]) : 0 }; }
+      return '<div class="row' + (hasRep ? ' oldrep' : '') + '"' + (hasRep ? ' data-rep="' + esc(h.id) + '"' : ' style="cursor:default"') + '><div><div>' + dm(h.openedAt) + ' ' + hm(h.openedAt) + ' ← ' + hm(h.closedAt) + '</div><div class="x">' + (sm ? sm.count + ' فاتورة' + (sm.voidCount ? ' · ملغي ' + sm.voidCount : '') : '') + (h.staffName ? ' · ' + esc(h.staffName) : '') + '</div></div><div class="amt">' + (sm ? num(sm.total) : '') + '</div></div>';
     }).join('') : '<div class="empty">مفيش ورديات قديمة</div>';
+    // 2.9.9: tap an old shift = its full report
+    Array.prototype.forEach.call(document.querySelectorAll('#shifts [data-rep]'), function (el) { el.onclick = function () { var id = el.getAttribute('data-rep'); showReport(S.oldReports && S.oldReports[id]); }; });
   }
   function lineRow(l, act) {
     var d = [(l.extraNames || []).join(' '), l.note].filter(Boolean).join(' — ');
