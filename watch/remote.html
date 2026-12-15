@@ -21,6 +21,10 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
 .stale{background:#FFF6E0;border:1px solid #F0D58C;color:#7A5B00;border-radius:12px;padding:9px 11px;font-size:13px;margin-bottom:10px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.repbtn{grid-column:1/-1;text-align:right;cursor:pointer;font:inherit;color:inherit;background:var(--surface)!important;border:1px dashed var(--accent,#1E3A5F)!important}.repbtn b{font-size:15px!important;color:var(--accent,#1E3A5F)}
+.rp-cat{margin:16px 0 6px;padding:6px 10px;border-radius:8px;background:var(--surface-2,#eef2f6);font-weight:800}
+.rp-row{display:flex;justify-content:space-between;gap:10px;padding:6px 4px;border-bottom:1px solid var(--border)}.rp-row.sub{padding-right:18px;color:var(--muted);font-size:14px}
+.rp-total{margin:8px 0;padding:10px;border-radius:10px;background:#E9F7EF;color:#14633A;font-weight:800;font-size:17px;text-align:center}.rp-txt{font-size:13px;color:var(--muted)}
 .k{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px}.k span{display:block;font-size:13px;color:var(--muted)}.k b{font-size:22px;font-weight:800}
 .k.main{grid-column:1/-1;background:var(--accent);color:#fff;border:0}.k.main span{color:rgba(255,255,255,.75)}.k.main b{font-size:28px}
 .k.net{grid-column:1/-1;border:2px solid var(--accent)}.k.net b{color:var(--accent)}
@@ -82,7 +86,7 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
     <div class="shift" id="shiftBox"></div>
     <div class="kpis" id="kpis"></div>
     <div class="tabs" id="tabs">
-      <button data-tab="tables" class="on">الترابيزات</button><button data-tab="checks">الفواتير</button><button data-tab="voids">الإلغاءات</button><button data-tab="exps">المصروفات</button><button data-tab="shifts">الورديات</button>
+      <button data-tab="tables" class="on">الطاولات</button><button data-tab="checks">الفواتير</button><button data-tab="voids">الإلغاءات</button><button data-tab="exps">المصروفات</button><button data-tab="shifts">الورديات</button>
     </div>
     <section id="tab-tables"><div class="grid" id="tables"></div></section>
     <section id="tab-checks" class="hide"><div class="list" id="checks"></div></section>
@@ -224,17 +228,39 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
       if (k.insta) h += '<div class="k"><span>إنستا باي</span><b>' + num(k.insta) + '</b></div>';
       if (k.voda) h += '<div class="k"><span>محفظة</span><b>' + num(k.voda) + '</b></div>';
       h += '<div class="k"><span>عدد الفواتير</span><b>' + num(k.count) + '</b></div>';
+      // 2.9.8 (Khaled): money still on the open tables (not paid yet)
+      var opn = (S.tables || []).filter(function (t) { var o = t.orderId && S.orders && S.orders[t.orderId]; return o && (o.lines || []).length; });
+      if (opn.length) h += '<div class="k"><span>على الطاولات (' + opn.length + ' مفتوحة)</span><b>' + num(opn.reduce(function (a, t) { return a + orderTotal(S.orders[t.orderId]); }, 0)) + '</b></div>';
       if (k.exp) {
         h += '<div class="k"><span>مصروفات من الدرج</span><b>− ' + num(k.exp) + '</b></div>';
         h += '<div class="k"><span>الكاش في الدرج</span><b>' + num(k.drawerCash) + '</b></div>';
         h += '<div class="k net"><span>الإجمالي الكلي (بعد المصروفات)</span><b>' + money(k.net) + '</b></div>';
       }
     }
+    if (sh && S.report && S.report.length) h += '<button class="k repbtn" id="bRep" type="button"><b>📄 تقرير الوردية</b></button>';
     $('kpis').innerHTML = h;
+    if ($('bRep')) $('bRep').onclick = showReport;
     $('bar').classList.toggle('hide', !canAct());
     $('bClose').classList.toggle('hide', !sh);
     renderTables(); renderChecks(); renderVoids(); renderExps(); renderShifts();
     if (openTableId) refreshTableSheet();
+  }
+  // 2.9.8: the full shift report, drawn from the same lines the café prints
+  function showReport() {
+    var L = (S && S.report) || [], out = '';
+    L.forEach(function (ln) {
+      ln = String(ln);
+      if (/^__(CAFE|BRAND|FOOT|HR|HRDASH)__/.test(ln)) return;
+      var m;
+      if ((m = /^__TABLE__(.*)$/.exec(ln))) { out += '<h3>' + esc(m[1]) + '</h3>'; return; }
+      if ((m = /^__CAT__(.*)$/.exec(ln))) { out += '<div class="rp-cat">' + esc(m[1]) + '</div>'; return; }
+      if ((m = /^__TOTAL__(.*)$/.exec(ln))) { out += '<div class="rp-total">' + esc(m[1]) + '</div>'; return; }
+      if ((m = /^__INFO2?__(.*)$/.exec(ln))) { var p = m[1].split('\t'), lab = p[0] || '', ind = /^\s+/.test(lab);
+        out += '<div class="rp-row' + (ind ? ' sub' : '') + '"><span>' + esc(lab.trim()) + '</span><b>' + esc(p[1] || '') + '</b></div>'; return; }
+      if (/^__/.test(ln)) return;
+      out += '<div class="rp-txt">' + esc(ln) + '</div>';
+    });
+    openSheet(out || '<div class="empty">مفيش تقرير</div>');
   }
   function renderTables() {
     var html = '';
@@ -243,7 +269,7 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
       var first = busy ? Math.min.apply(null, o.lines.map(function (l) { return Number(l.sentAt || o.createdAt || Date.now()); })) : 0;
       html += '<div class="t' + (busy ? ' busy' : '') + '" data-t="' + esc(t.id) + '"><b>' + esc(t.name) + '</b>' + (busy ? '<span class="am">' + num(orderTotal(o)) + '</span>' + (Date.now() - first >= 60000 ? '<small>' + ago(first) + '</small>' : '') : '') + '</div>';
     });
-    $('tables').innerHTML = html || '<div class="empty" style="grid-column:1/-1">مفيش ترابيزات</div>';
+    $('tables').innerHTML = html || '<div class="empty" style="grid-column:1/-1">مفيش طاولات</div>';
   }
   function renderChecks() {
     var list = (S.sales || []).slice().sort(function (a, b) { return Number(b.closedAt || 0) - Number(a.closedAt || 0); });
@@ -289,14 +315,14 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
   function showTable(id, keep) {
     openTableId = id; var x = curTable(); if (!x) return;
     var t = x.t, o = x.o, act = canAct();
-    if (!o || !(o.lines || []).length) { if (keep) { closeSheet(); return; } openSheet('<h3>' + esc(t.name) + '</h3><div class="empty">الترابيزة دي مفيهاش طلبات</div>'); $('sheet').setAttribute('data-kind', 'empty'); return; }
+    if (!o || !(o.lines || []).length) { if (keep) { closeSheet(); return; } openSheet('<h3>' + esc(t.name) + '</h3><div class="empty">الطاولة دي مفيهاش طلبات</div>'); $('sheet').setAttribute('data-kind', 'empty'); return; }
     var first = Math.min.apply(null, o.lines.map(function (l) { return Number(l.sentAt || o.createdAt || Date.now()); }));
     var od = o.ownerDiscount;
     openSheet('<h3>' + esc(t.name) + '</h3><div class="sub">مفتوحة من ' + hm(first) + (o.sentBy ? ' — ' + esc(o.sentBy) : '') + '</div>'
       + o.lines.map(function (l) { return lineRow(l, act); }).join('')
       + (od ? '<div class="disc">خصم المالك: ' + (od.amount ? num(od.amount) + ' ج' : od.pct + '%') + ' — ' + esc(od.reason || '') + '</div>' : '')
       + '<div class="tot"><span>الإجمالي</span><span>' + money(orderTotal(o)) + '</span></div>'
-      + (act ? '<div class="acts"><button id="aDisc">٪ خصم</button><button class="r" id="aVoid">✕ إلغاء الترابيزة</button></div>' : ''));
+      + (act ? '<div class="acts"><button id="aDisc">٪ خصم</button><button class="r" id="aVoid">✕ إلغاء الطاولة</button></div>' : ''));
     openTableId = id; $('sheet').setAttribute('data-kind', 'table');
     if (!act) return;
     Array.prototype.forEach.call($('sheet').querySelectorAll('[data-del]'), function (b) { b.onclick = function () { delForm(b.getAttribute('data-del')); }; });
@@ -393,7 +419,7 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
   function voidForm() {
     var x = curTable(); if (!x || !x.o) return;
     openSheet('<h3>إلغاء ' + esc(x.t.name) + ' كلها</h3><div class="sub">' + x.o.lines.length + ' صنف — ' + money(orderTotal(x.o)) + ' — ورقة الإلغاء هتطلع على البار</div><div class="f">' + reasonField() + pwField()
-      + '<button class="go r" id="fGo">إلغاء الترابيزة</button><div class="err" id="fErr"></div></div>');
+      + '<button class="go r" id="fGo">إلغاء الطاولة</button><div class="err" id="fErr"></div></div>');
     wireReasons();
     $('fGo').onclick = function () { var why = $('fWhy').value.trim(); if (!why) { $('fErr').textContent = 'اكتب السبب'; return; } send({ type: 'voidTable', tableId: x.t.id, orderId: x.t.orderId, reason: why }, 'إلغاء ' + x.t.name); };
   }
@@ -410,7 +436,7 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
     var open = (S.tables || []).filter(function (t) { var o = t.orderId && S.orders[t.orderId]; return o && (o.lines || []).length; }).length;
     openSheet('<h3>قفل الوردية</h3><div class="sub">الوردية شغالة من ' + hm(S.shift && S.shift.openedAt) + (S.shift && S.shift.staffName ? ' — الكاشير ' + esc(S.shift.staffName) : '') + '</div>'
       + '<div class="tot"><span>الإجمالي الكلي</span><span>' + money(k.net) + '</span></div><div class="tot" style="font-size:16px;margin-top:0"><span>الكاش في الدرج</span><span>' + money(k.drawerCash) + '</span></div>'
-      + (open ? '<div class="warn">فيه ' + open + ' ترابيزات مفتوحة — هتفضل مفتوحة للوردية الجاية.</div>' : '')
+      + (open ? '<div class="warn">فيه ' + open + ' طاولات مفتوحة — هتفضل مفتوحة للوردية الجاية.</div>' : '')
       + '<div class="sub">تقرير الوردية هيطلع على طابعة الكاشير في المحل.</div><div class="f">' + pwField() + '<button class="go r" id="fGo">⏻ قفل الوردية</button><div class="err" id="fErr"></div></div>');
     $('fGo').onclick = function () { send({ type: 'closeShift' }, 'قفل الوردية'); };
   };
