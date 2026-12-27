@@ -95,7 +95,7 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
     <section id="tab-shifts" class="hide"><div class="list" id="shifts"></div></section>
     <div class="foot">البيانات متشفّرة بباسورد المتابعة. <a href="#" id="logout" style="color:inherit">خروج من الجهاز ده</a></div>
   </main>
-  <div class="bar hide" id="bar"><button id="bExp">＋ مصروف</button><button class="r" id="bClose">⏻ قفل الوردية</button></div>
+  <div class="bar hide" id="bar"><button id="bExp">＋ مصروف</button><button class="r" id="bClose">⏻ إغلاق الوردية</button></div>
 </div>
 
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -422,7 +422,7 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
 
   // ---- sheets ----
   var openTableId = null;
-  function openSheet(html) { $('sheet').innerHTML = '<button class="close" id="cl">قفل</button>' + html; $('modal').classList.add('on'); $('cl').onclick = closeSheet; }
+  function openSheet(html) { $('sheet').innerHTML = '<button class="close" id="cl">إغلاق</button>' + html; $('modal').classList.add('on'); $('cl').onclick = closeSheet; }
   function closeSheet() { $('modal').classList.remove('on'); openTableId = null; }
   $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeSheet(); });
   function curTable() { var t = (S.tables || []).filter(function (x) { return x.id === openTableId; })[0]; return t ? { t: t, o: t.orderId && S.orders[t.orderId] } : null; }
@@ -523,9 +523,9 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
     openSheet('<h3>خصم على ' + esc(x.t.name) + '</h3><div class="sub">الإجمالي ' + money(tot) + ' — الكاشير هيلاقي الخصم جاهز وهو بيحاسب</div><div class="f">'
       + '<div class="chips" id="fPct">' + [5, 10, 15, 20].map(function (p) { return '<button type="button" data-p="' + p + '">' + p + '%</button>'; }).join('') + '</div>'
       + '<label>أو خصم بمبلغ (جنيه)</label><input id="fAmt" type="number" inputmode="numeric" min="0">' + reasonField('سبب الخصم') + pwField()
-      + '<button class="go" id="fGo">حط الخصم</button>' + (od ? '<button class="go r" id="fDel" style="margin-top:8px">شيل الخصم</button>' : '') + '<div class="err" id="fErr"></div></div>');
+      + '<button class="go" id="fGo">تطبيق الخصم</button>' + (od ? '<button class="go r" id="fDel" style="margin-top:8px">إلغاء الخصم</button>' : '') + '<div class="err" id="fErr"></div></div>');
     wireReasons();
-    var upd = function () { var a = Number($('fAmt').value) || 0, d = a ? Math.min(tot, a) : Math.round(tot * pct / 100); $('fGo').textContent = d ? 'حط خصم ' + num(d) + ' ج (المطلوب ' + num(tot - d) + ')' : 'حط الخصم'; };
+    var upd = function () { var a = Number($('fAmt').value) || 0, d = a ? Math.min(tot, a) : Math.round(tot * pct / 100); $('fGo').textContent = d ? 'حط خصم ' + num(d) + ' ج (المطلوب ' + num(tot - d) + ')' : 'تطبيق الخصم'; };
     Array.prototype.forEach.call($('fPct').querySelectorAll('button'), function (b) { b.onclick = function () { pct = Number(b.getAttribute('data-p')); $('fAmt').value = ''; Array.prototype.forEach.call($('fPct').querySelectorAll('button'), function (y) { y.classList.toggle('on', y === b); }); upd(); }; });
     $('fAmt').oninput = function () { pct = 0; Array.prototype.forEach.call($('fPct').querySelectorAll('button'), function (y) { y.classList.remove('on'); }); upd(); };
     $('fGo').onclick = function () { var a = Number($('fAmt').value) || 0, why = $('fWhy').value.trim(); if (!a && !pct) { $('fErr').textContent = 'اختار نسبة أو اكتب مبلغ'; return; } if (!why) { $('fErr').textContent = 'اكتب سبب الخصم'; return; } send({ type: 'discount', tableId: x.t.id, orderId: x.t.orderId, pct: a ? 0 : pct, amount: a, reason: why }, 'خصم على ' + x.t.name); };
@@ -552,7 +552,7 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
     openSheet('<h3>قفل الوردية</h3><div class="sub">الوردية شغالة من ' + hm(S.shift && S.shift.openedAt) + (S.shift && S.shift.staffName ? ' — الكاشير ' + esc(S.shift.staffName) : '') + '</div>'
       + '<div class="tot"><span>الإجمالي الكلي</span><span>' + money(k.net) + '</span></div><div class="tot" style="font-size:16px;margin-top:0"><span>الكاش في الدرج</span><span>' + money(k.drawerCash) + '</span></div>'
       + (open ? '<div class="warn">فيه ' + open + ' طاولات مفتوحة — هتفضل مفتوحة للوردية الجاية.</div>' : '')
-      + '<div class="sub">تقرير الوردية هيطلع على طابعة الكاشير في المحل.</div><div class="f">' + pwField() + '<button class="go r" id="fGo">⏻ قفل الوردية</button><div class="err" id="fErr"></div></div>');
+      + '<div class="sub">تقرير الوردية هيطلع على طابعة الكاشير في المحل.</div><div class="f">' + pwField() + '<button class="go r" id="fGo">⏻ إغلاق الوردية</button><div class="err" id="fErr"></div></div>');
     $('fGo').onclick = function () { send({ type: 'closeShift' }, 'قفل الوردية'); };
   };
 
