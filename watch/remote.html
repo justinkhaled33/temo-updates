@@ -125,7 +125,7 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
   function ensure() {
     var n = nav(); if (!n || document.getElementById('trw-b-orders')) return;
     var mk = function (id, label) { var b = document.createElement('button'); b.id = 'trw-b-' + id; b.type = 'button'; b.textContent = label; b.setAttribute('data-trw', id); n.insertBefore(b, n.firstChild); return b; };
-    var bd = mk('drivers', 'الطيارين'), bo = mk('orders', 'الطلبات'); n.insertBefore(bo, bd);
+    var bd = mk('drivers', 'الطيارين'), bo = mk('orders', 'الأوردرات'); n.insertBefore(bo, bd);
     var ref = document.getElementById('tab-tables');
     ['orders', 'drivers'].forEach(function (k) { var sc = document.createElement('section'); sc.id = 'tab-trw-' + k; sc.className = 'trw-sec hide'; ref.parentNode.insertBefore(sc, ref); });
     var chk = document.getElementById('checks'); if (chk) { var sg = document.createElement('div'); sg.id = 'trw-cseg'; sg.className = 'trw-seg'; chk.parentNode.insertBefore(sg, chk); }
@@ -160,10 +160,11 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
         var lt = late(o), s = [];
         if (o.kind === 'delivery') s.push(o.driver ? esc(o.driver) : 'لسه مااتحددش طيار');
         s.push(num(o.total) + ' ج'); s.push('<span class="tm">' + ago(o.since, now) + '</span>');
-        return '<div class="trw-c' + (lt ? ' late' : '') + '"><div class="trw-t"><span>' + IC[o.kind] + ' ' + esc(o.label) + (o.zone ? ' · ' + esc(o.zone) : '') + '</span>' + stage(o) + '</div><div class="trw-s">' + s.join(' · ') + '</div></div>';
-      }).join('') : '<div class="trw-e">مفيش طلبات مفتوحة دلوقتي</div>';
+        return '<div class="trw-c' + (lt ? ' late' : '') + '" data-oid="' + esc(o.id) + '" style="cursor:pointer"><div class="trw-t"><span>' + IC[o.kind] + ' ' + esc(o.label) + (o.zone ? ' · ' + esc(o.zone) : '') + '</span>' + stage(o) + '</div><div class="trw-s">' + s.join(' · ') + '</div></div>';
+      }).join('') : '<div class="trw-e">مفيش أوردرات مفتوحة دلوقتي</div>';
       so.innerHTML = h;
       Array.prototype.forEach.call(so.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { seg = b.getAttribute('data-s'); draw(); }; });
+      Array.prototype.forEach.call(so.querySelectorAll('[data-oid]'), function (c) { c.onclick = function () { detail(c.getAttribute('data-oid')); }; });
     }
     var sd = document.getElementById('tab-trw-drivers');
     if (sd) {
@@ -184,6 +185,37 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
       Array.prototype.forEach.call(cs.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { cseg = b.getAttribute('data-c'); draw(); if (window.TRW.rerender) window.TRW.rerender(); }; });
     }
   }
+  /* 2.9.53 (Khaled): tap an order -> its details (items, sent or not, customer, address, driver, total) */
+  var openOid = null;
+  function detail(id, keep) {
+    var S = S0 || {}, t = (S.tables || []).filter(function (x) { return x.id === id; })[0], R = S.rest || {};
+    var o = t && t.orderId && (S.orders || {})[t.orderId], meta = (R.open || []).filter(function (x) { return x.id === id; })[0];
+    var mo = document.getElementById('modal'), sh = document.getElementById('sheet'); if (!mo || !sh) return;
+    if (!t || !o || !meta) { if (keep && openOid === id) { mo.classList.remove('on'); openOid = null; } return; }
+    var d = t.delivery || {}, ls = (o.lines || []).filter(function (l) { return l && l.itemId !== '__delivery_fee'; }), fee = (o.lines || []).filter(function (l) { return l && l.itemId === '__delivery_fee'; });
+    var nm = function (l) { return (l.itemName || l.name || '') + (l.variantName ? ' ' + l.variantName : ''); };
+    var info = [];
+    if (meta.kind === 'delivery') {
+      if (d.name) info.push('👤 ' + esc(d.name) + (d.phone ? ' · ' + esc(d.phone) : ''));
+      var ad = d.address || [d.zone, d.district].filter(Boolean).join(' - '); if (ad) info.push('📍 ' + esc(ad));
+      info.push('🛵 ' + (d.driver ? esc(d.driver) : 'لسه مااتحددش طيار'));
+    } else if (d.name) info.push('👤 ' + esc(d.name));
+    if (o.sentBy) info.push('🧑‍🍳 ' + esc(o.sentBy));
+    var h = '<button class="close" id="trw-cl">إغلاق</button><h3>' + IC[meta.kind] + ' ' + esc(meta.label) + '</h3>'
+      + '<div class="sub" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' + stage(meta) + '<span>' + ago(meta.since) + '</span></div>'
+      + (info.length ? '<div style="font-size:14px;line-height:1.9;margin:6px 0 8px">' + info.join('<br>') + '</div>' : '')
+      + ls.map(function (l) {
+        var q = Number(l.qty) || 0, sq = Math.min(q, Number(l.sentQty) || 0), ex = [(l.extraNames || []).join(' '), l.note].filter(Boolean).join(' — ');
+        return '<div style="display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #EEF1F5"><b style="min-width:26px">' + esc(q) + '</b><span style="flex:1">' + esc(nm(l))
+          + (ex ? '<small style="display:block;color:#5F6B7C">' + esc(ex) + '</small>' : '')
+          + (sq < q ? '<small style="display:block;color:#854F0B;font-weight:800">' + (sq ? (q - sq) + ' لسه مااتبعتوش' : 'لسه مااتبعتش للمطبخ') + '</small>' : '')
+          + '</span><span style="font-weight:800">' + num((Number(l.price) || 0) * q) + '</span></div>';
+      }).join('')
+      + fee.map(function (l) { return '<div style="display:flex;justify-content:space-between;padding:7px 0;color:#5F6B7C"><span>رسوم التوصيل</span><span>' + num((Number(l.price) || 0) * (Number(l.qty) || 1)) + '</span></div>'; }).join('')
+      + '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:17px;padding-top:8px"><span>الإجمالي</span><span>' + num(meta.total) + ' ج</span></div>';
+    sh.innerHTML = h; sh.setAttribute('data-kind', 'trw-order'); mo.classList.add('on'); openOid = id;
+    var cl = document.getElementById('trw-cl'); if (cl) cl.onclick = function () { mo.classList.remove('on'); openOid = null; };
+  }
   window.TRW = {
     // called at the end of the page's render(S)
     render: function (S) {
@@ -191,8 +223,16 @@ main{max-width:980px;margin:0 auto;padding:12px 12px 96px}
       if (!R || !R.on) { if (ON) { ON = false; } return; }
       ensure(); ON = true; CAFE = !!R.cafe;
       var bt = nav() && nav().querySelector('[data-tab="tables"]'); if (bt) bt.style.display = CAFE ? '' : 'none';
+      if (!CAFE) { // 2.9.53: restaurant-only -- the top cards speak of orders, not tables
+        Array.prototype.forEach.call(document.querySelectorAll('.kpi .l, .k span'), function (e) {
+          var v = e.textContent, w = v.replace('طاولات مفتوحة', 'أوردرات مفتوحة').replace('على الطاولات', 'على الأوردرات');
+          if (w !== v) e.textContent = w; });
+        var ko = document.getElementById('kOpen'); if (ko && /\//.test(ko.textContent)) ko.textContent = String((R.open || []).length);
+      }
       if (first) { first = false; show('orders'); return; }
       draw();
+      var shx = document.getElementById('sheet'), mox = document.getElementById('modal');
+      if (openOid && shx && mox && mox.classList.contains('on') && shx.getAttribute('data-kind') === 'trw-order') detail(openOid, true);
     },
     // the page's checks list -> only the chosen type
     filterChecks: function (list) {
